@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>amaran NAB Show — Event Schedule</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #c8ddf5; font-family: 'DM Sans', sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 24px 16px 40px; }
+    button { font-family: inherit; }
+    .chevron { transition: transform 0.25s ease; display: flex; align-items: center; justify-content: center; }
+    .chevron.open { transform: rotate(180deg); }
+    .day-body { overflow: hidden; transition: max-height 0.35s ease; max-height: 0; }
+    .day-body.open { max-height: 900px; }
+    .event-detail { overflow: hidden; transition: max-height 0.28s ease; max-height: 0; }
+    .event-detail.open { max-height: 400px; }
+    button:active { opacity: 0.85; }
+  </style>
+</head>
+<body>
+
+<div style="width:100%;max-width:400px;">
+
+  <div style="margin-bottom:20px;padding:0 4px;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <span style="font-size:16px;font-weight:800;color:#0f3f80;">amaran</span>
+      <span style="background:#1a6fcf22;border-radius:6px;padding:2px 10px;font-size:11px;font-weight:700;color:#1a5fa8;letter-spacing:0.1em;">NAB SHOW</span>
+    </div>
+    <h1 style="font-size:26px;font-weight:800;color:#0f3f80;letter-spacing:-0.02em;line-height:1.2;margin-bottom:3px;">Event Schedule</h1>
+    <p style="font-size:12px;color:#1a6fcfaa;">April 19–21, 2025 · Las Vegas</p>
+  </div>
+
+  <div style="background:#1a6fcf;border-radius:24px;overflow:hidden;" id="main-card"></div>
+
+</div>
+
+<script>
+const data = [
+  {
+    date:"19", month:"APRIL",
+    events:[
+      { time:"1:00 PM",  title:"Small Space, Big Look",             speakers:[{name:"Mimi & Mason",    initials:"MM"}], desc:"Discover how to maximize impact with minimal gear. Creative lighting setups for tight spaces using the amaran ecosystem.", location:"Booth C8025 — Stage A" },
+      { time:"4:00 PM",  title:"amaran Spin & Win",                 speakers:[], desc:"Stop by the amaran booth for a chance to spin the wheel and win exclusive prizes and swag!", location:"Booth C8025" },
+      { time:"6:45 PM",  title:"Create Meetup at In-N-Out",         speakers:[], desc:"Join the amaran team and fellow creators for an informal evening meetup.", location:"In-N-Out Burger, Las Vegas Strip" },
+    ]
+  },
+  {
+    date:"20", month:"APRIL",
+    events:[
+      { time:"12:00 PM", title:"Color in Motion",                   speakers:[{name:"Oswaldo Cepeda",  initials:"OC"}], desc:"Explore how dynamic color lighting transforms video storytelling with amaran RGB panels.", location:"Booth C8025 — Stage A" },
+      { time:"4:00 PM",  title:"amaran Spin & Win",                 speakers:[], desc:"Another chance to win! Spin the wheel at the amaran booth for prizes and swag.", location:"Booth C8025" },
+    ]
+  },
+  {
+    date:"21", month:"APRIL",
+    events:[
+      { time:"12:00 PM", title:"The Power of the amaran Ecosystem", speakers:[{name:"Maxwell Miranda", initials:"MX"}], desc:"Maxwell dives deep into how the full amaran lighting ecosystem works together at any scale.", location:"Booth C8025 — Stage A" },
+      { time:"4:00 PM",  title:"amaran Spin & Win",                 speakers:[], desc:"Final day! Last chance to grab exclusive amaran prizes at NAB Show 2025.", location:"Booth C8025" },
+    ]
+  }
+];
+
+const chevSVG = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const pinSVG  = `<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 1C4.343 1 3 2.343 3 4c0 2.5 3 7 3 7s3-4.5 3-7c0-1.657-1.343-3-3-3z" stroke="#ffffffbb" stroke-width="1.2" fill="none"/><circle cx="6" cy="4" r="1" fill="#ffffffbb"/></svg>`;
+
+let openDay = 0;
+const openEvents = {};
+
+function avatar(sp) {
+  return `<div style="width:24px;height:24px;border-radius:50%;background:#ffffff33;border:1.5px solid #ffffffcc;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0;">${sp.initials}</div>`;
+}
+
+function renderEvent(e, di, ei) {
+  const isOpen = openEvents[di] === ei;
+  const spLine = e.speakers.length
+    ? `<div style="display:flex;align-items:center;gap:5px;margin-top:2px;">${avatar(e.speakers[0])}<span style="font-size:11px;color:#ffffffaa;">${e.speakers[0].name}</span></div>`
+    : '';
+  return `
+  <div>
+    <button onclick="toggleEvent(${di},${ei})" style="width:100%;display:flex;align-items:center;gap:10px;padding:11px 20px;background:transparent;border:none;cursor:pointer;text-align:left;">
+      <div style="flex-shrink:0;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;background:#ffffff25;color:#fff;font-family:'DM Mono',monospace;white-space:nowrap;border:1px solid #ffffff40;">${e.time}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${e.title}</div>
+        ${spLine}
+      </div>
+      <div class="chevron ${isOpen?'open':''}" style="width:20px;height:20px;opacity:0.7;">${chevSVG}</div>
+    </button>
+    <div class="event-detail ${isOpen?'open':''}">
+      <div style="padding:0 20px 14px;">
+        <p style="font-size:12px;color:#ffffffcc;line-height:1.65;margin:0 0 8px;">${e.desc}</p>
+        <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#ffffffaa;">${pinSVG}<span>${e.location}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderDay(d, idx) {
+  const isOpen = openDay === idx;
+  const isLast = idx === data.length - 1;
+  const evHtml = d.events.map((e,ei) => renderEvent(e, idx, ei)).join('');
+  return `
+  <div>
+    <button onclick="toggleDay(${idx})" style="width:100%;display:flex;align-items:center;padding:20px 20px;background:transparent;border:none;cursor:pointer;text-align:left;">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:flex-start;">
+        <span style="font-size:52px;font-weight:800;color:#fff;letter-spacing:-0.03em;line-height:0.95;">${d.date}</span>
+        <span style="font-size:13px;font-weight:700;color:#ffffffbb;letter-spacing:0.14em;margin-top:5px;">${d.month}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:11px;color:#ffffffaa;background:#ffffff18;padding:3px 10px;border-radius:20px;">${d.events.length} events</span>
+        <div class="chevron ${isOpen?'open':''}" style="width:26px;height:26px;border-radius:50%;background:#ffffff18;display:flex;align-items:center;justify-content:center;">${chevSVG}</div>
+      </div>
+    </button>
+    <div class="day-body ${isOpen?'open':''}">
+      <div style="border-top:1px solid #5598e0;"></div>
+      ${evHtml}
+    </div>
+    ${!isLast ? `<div style="border-top:2px solid #5598e0;"></div>` : ''}
+  </div>`;
+}
+
+function render() {
+  document.getElementById('main-card').innerHTML = data.map((d,i) => renderDay(d,i)).join('');
+}
+function toggleDay(i) { openDay = openDay===i?null:i; render(); }
+function toggleEvent(di,ei) { openEvents[di]=openEvents[di]===ei?null:ei; render(); }
+render();
+</script>
+</body>
+</html>
